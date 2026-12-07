@@ -1,0 +1,392 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\hatu}{\hat{u}}
+\newcommand{\tmax}{\tau_{\max}}
+\newcommand{\wmax}{\omega_{\max}}
+
+\title{\vspace{-1.2cm}ECE 470 Final Project --- Safe Slews\\[2pt]
+\large Plan a safe path, execute it as fast as the limits allow, and re-time it when the wheels weaken}
+\author{Group: \textit{Name 1 (netid1)}, \textit{Name 2 (netid2)} \quad --- \quad Lab section: \textit{XX}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+%======================================================================
+\section{Introduction}
+A spacecraft must acquire three target attitudes in sequence, never pointing its sensor $b$ into a
+forbidden cone (Sun, Moon), with per-axis torques $|\tau_i|\le\tau_{\max,i}$ and speed
+$\|\omega\|\le\wmax$. Our controller separates \emph{where} to go from \emph{how fast}: at the first call it
+plans, for each leg, a chain of shortest rotations (geodesics) through waypoints, each certified clear of
+every cone by an exact analytic test (A5). Each geodesic is then executed rest-to-rest with a
+time-optimal profile under the exact per-axis torque bound of A3, and tracked with computed torque.
+An online estimate of the torque the wheels actually deliver re-times the same safe paths when the
+actuators are weaker than modelled (A4). The controller completes all 30 public missions with mean
+$T_{\mathrm{ref}}/T = 1.60$, and every public mission down to a torque scale of $s=0.02$.
+
+%======================================================================
+\section{Analysis}
+
+\paragraph{A1. Error dynamics.}
+For constant $R_d$ let $E=R^\top R_d=\exp([e])$. Then
+$\dot E=\dot R^\top R_d=-[\omega]R^\top R_d=-[\omega]E$. For small $e$, $E\approx I+[e]$, so
+$[\dot e]\approx-[\omega](I+[e])\approx-[\omega]$, i.e.\ $\dot e\approx-\omega$ (up to
+$O(\|e\|\|\omega\|)$). With $\tau=I(K_pe-K_d\omega)+\omega\times I\omega$, Euler's equation
+$I\dot\omega+\omega\times I\omega=\tau$ gives $\dot\omega=K_pe-K_d\omega$, hence
+\[
+\ddot e=-\dot\omega=-K_pe-K_d\dot e\quad\Longrightarrow\quad \ddot e+K_d\dot e+K_pe=0,
+\qquad K_p=\omega_n^2,\; K_d=2\zeta\omega_n ,
+\]
+three decoupled second-order systems. For a moving reference, $e=\log(R^\top R_{\mathrm{ref}})^\vee$ and
+$\tau=I(\dot\omega_{\mathrm{ref}}+K_pe+K_d(\omega_{\mathrm{ref}}-\omega))+\omega\times I\omega$ give the same
+equation. We use $\omega_n=0.5$~rad/s, $\zeta=1$ ($K_p=0.25\,\mathrm{s^{-2}}$, $K_d=1\,\mathrm{s^{-1}}$);
+$\omega_n\Delta t=0.05$, so the 0.1~s zero-order hold is negligible. \emph{Saturation:} when
+$|\tau_i|>\tau_{\max,i}$ the simulator clips each axis separately. The loop is then nonlinear and its
+effective gain drops as the error grows; per-axis clipping also turns the torque vector, couples the axes
+and breaks the cancellation of $\omega\times I\omega$. For large errors the saturated PD law behaves like
+bang-bang control with switching line $\omega=(K_p/K_d)e$: it starts braking only when $\|e\|\approx
+4\,\mathrm{s}\cdot\|\omega\|$, while the braking distance $\|\omega\|^2/2\alpha$ is far larger at
+$\alpha\sim10^{-3}$~rad/s$^2$, so it overshoots and oscillates (this is exactly the failure mode of
+Section~5). We therefore plan with only $95\%$ of $\tmax$ and scale the feedback down instead of letting
+it be clipped.
+
+\paragraph{A2. Pointing-constraint kinematics.}
+For $c_j=s_j^\top Rb$: $\dot c_j=s_j^\top R[\omega]b=(R^\top s_j)\cdot(\omega\times b)
+=\omega\cdot(b\times R^\top s_j)=\omega\cdot g_j$ (scalar triple product), with $g_j=b\times R^\top s_j$
+and $\|g_j\|=\sin\angle(Rb,s_j)$. The clearance is unchanged iff $\omega\perp g_j$, i.e.\ $\omega$ lies in
+the plane spanned by $b$ (roll about the sensor) and $R^\top s_j$ (rotation about the cone axis, which
+moves $d$ on a circle of constant angle to $s_j$). Since
+$\tfrac{d}{dt}(R^\top s_j)=R^\top s_j\times\omega$,
+\[
+\ddot c_j=\dot\omega\cdot g_j+\omega\cdot\big(b\times(R^\top s_j\times\omega)\big),\qquad
+\dot\omega=I^{-1}(\tau-\omega\times I\omega),
+\]
+so the torque first appears in $\ddot c_j$, through $(I^{-1}g_j)\cdot\tau$ (relative degree two). A
+controller that reacts only to the current clearance changes $\ddot c_j$, not $\dot c_j$: the sensor keeps
+approaching while the torque reduces the approach rate $v$ at most at
+$\alpha_j=\sum_i|(I^{-1}n_j)_i|\,\tau_{\max,i}$ ($n_j=g_j/\|g_j\|$, gyroscopic term neglected), so it travels
+another $v^2/2\alpha_j$. It must start braking when the clearance equals this stopping angle; two states
+with the same attitude but opposite $\omega$ are therefore not equally safe.
+
+\paragraph{A3. Turning and braking about a fixed body axis.}
+(a) With $R=R(0)\exp([\hatu]\theta)$, $\dot R=R[\hatu]\dot\theta$, so $\omega=\hatu\dot\theta$,
+$\dot\omega=\hatu\ddot\theta$ and $\tau=I\dot\omega+\omega\times I\omega=I\hatu\,\ddot\theta+\dot\theta^2\,
+\hatu\times I\hatu$; the second term is $\omega\times I\omega$.
+(b) With $\ddot\theta=-\alpha$, $\dot\theta(t_0+t)=\dot\theta_0-\alpha t$ vanishes at
+$t_{\mathrm{stop}}=\dot\theta_0/\alpha$, and $\theta_{\mathrm{stop}}=\dot\theta_0t_{\mathrm{stop}}-\tfrac12\alpha
+t_{\mathrm{stop}}^2=\dot\theta_0^2/2\alpha$.
+(c) During braking $\tau_i=-\alpha(I\hatu)_i+\dot\theta^2g_i$ with $0\le\dot\theta\le\dot\theta_0$, so
+$|\tau_i|\le\alpha|(I\hatu)_i|+\dot\theta_0^2|g_i|$. This is at most $\tau_{\max,i}$ for every $i$ if
+$\dot\theta_0^2|g_i|\le\tau_{\max,i}$ (needed alone where $(I\hatu)_i=0$) and
+$\alpha\le\alpha^*=\min_{i:(I\hatu)_i\neq0}(\tau_{\max,i}-\dot\theta_0^2|g_i|)/|(I\hatu)_i|$.
+Table~\ref{tab:a3} gives $t_{\mathrm{stop}}$, $\theta_{\mathrm{stop}}$ for $\dot\theta_0=\wmax$: stopping takes
+25--60~s and 34--71$^\circ$, in line with the handout. The axis halfway between two principal axes has
+a gyroscopic term ($|g|$ up to 5.7~N\,m\,s$^2$), yet in \texttt{detour\_01} and \texttt{demanding\_03}
+it stops \emph{faster} than the best principal axis, because two wheels share the load.
+(d) From rest $\tau=I\hatu\ddot\theta$; writing $a=I\hatu\ddot\theta$ in the torque box,
+$\ddot\theta=\|I^{-1}a\|$, a convex function maximized at a vertex $a=\sigma\circ\tmax$,
+$\sigma\in\{\pm1\}^3$. The best axes are $\hatu\propto I^{-1}(\sigma\circ\tmax)$ (all three wheels
+saturated; for a diagonal $I$ and equal limits $\hatu\propto(\pm1/I_1,\pm1/I_2,\pm1/I_3)$), not the
+principal axes; they accelerate 42--49\% faster than the best principal axis (Table~\ref{tab:a3}).
+Hence the shortest rotation is not necessarily the fastest, and our planner's cost uses
+$\alpha(\hatu)$.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{A3(c) braking from $\dot\theta_0=\wmax$ with $\alpha=\alpha^*$, and A3(d) best acceleration from rest.}
+\label{tab:a3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+& \multicolumn{2}{c}{principal, min $I$} & \multicolumn{2}{c}{principal, max $I$} & \multicolumn{2}{c}{halfway (min, max)} & A3(d): max $\ddot\theta$ from rest (rad/s$^2$)\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+mission & $t_{\mathrm{stop}}$ (s) & $\theta_{\mathrm{stop}}$ & $t_{\mathrm{stop}}$ (s) & $\theta_{\mathrm{stop}}$ & $t_{\mathrm{stop}}$ (s) & $\theta_{\mathrm{stop}}$
+& box vertex vs.\ best principal axis\\
+\midrule
+direct\_01    & 25.9 & 38.9$^\circ$ & 38.8 & 58.2$^\circ$ & 27.4 & 41.2$^\circ$ & $2.88$ vs.\ $2.02\times10^{-3}$ (+42\%)\\
+detour\_01    & 26.3 & 39.5$^\circ$ & 35.6 & 53.4$^\circ$ & 25.2 & 37.8$^\circ$ & $2.96$ vs.\ $1.99\times10^{-3}$ (+49\%)\\
+demanding\_01 & 32.1 & 39.0$^\circ$ & 58.5 & 71.2$^\circ$ & 53.8 & 65.5$^\circ$ & $1.94$ vs.\ $1.33\times10^{-3}$ (+46\%)\\
+demanding\_03 & 36.2 & 37.6$^\circ$ & 50.0 & 51.9$^\circ$ & 33.0 & 34.3$^\circ$ & $1.49$ vs.\ $1.00\times10^{-3}$ (+49\%)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A4. Time scaling.}
+For $\tilde R(t)=R(t/c)$: $\dot{\tilde R}=\tfrac1c\dot R(t/c)=\tilde R[\omega(t/c)/c]$, so
+$\tilde\omega(t)=\omega(t/c)/c$ and $\dot{\tilde\omega}(t)=\dot\omega(t/c)/c^2$. Both terms of Euler's
+equation scale by $1/c^2$: $\tilde\tau(t)=I\dot{\tilde\omega}+\tilde\omega\times I\tilde\omega=\tau(t/c)/c^2$.
+The set of attitudes visited is unchanged, so cone clearance is unchanged. Given any rest-to-rest path
+that stays clear of the cones, executing it with
+$c\ge\max\big(1,\ \max_t\|\omega\|/\wmax,\ \max_{i,t}\sqrt{|\tau_i|/\tau_{\max,i}}\big)$ satisfies both limits.
+We use this twice: planning with $95\%$ of $\tmax$ slows the torque-limited phases by only $1/\sqrt{0.95}$,
+and when the wheels deliver less torque we re-time the \emph{same} certified paths.
+
+\paragraph{A5. Shortest rotation and the cones.}
+(a) Since $R[e]R^\top=[Re]$, $R\exp([e]\sigma)R^\top=\exp([Re]\sigma)$, so
+$\Gamma(\sigma)=R\exp([e]\sigma)=\exp([k]\|e\|\sigma)R$ with $k=Re/\|Re\|$ ($\|Re\|=\|e\|$): a rotation
+about the fixed world axis $k$ by the angle $\|e\|\sigma$.
+(b) $d(\sigma)=\Gamma(\sigma)b=\exp([k]\varphi)\,d_0$ with $d_0=Rb$, $\varphi=\|e\|\sigma$; by Rodrigues,
+$d=d_0\cos\varphi+(k\times d_0)\sin\varphi+k(k\cdot d_0)(1-\cos\varphi)$, an arc of a circle around $k$
+($k\cdot d$ is constant).
+(c) \emph{Test.} For a cone $(s,\gamma)$ and margin $m$:
+$s\cdot d(\varphi)=A+B\cos\varphi+C\sin\varphi$ with $A=(s\cdot k)(k\cdot d_0)$, $B=s\cdot d_0-A$,
+$C=s\cdot(k\times d_0)$. Its maximum over $[0,\|e\|]$ is $A+\sqrt{B^2+C^2}$ if
+$\varphi^*=\operatorname{atan2}(C,B)\bmod 2\pi\le\|e\|$, and otherwise the larger endpoint value. The
+geodesic is clear with margin $m$ iff this maximum is $\le\cos(\gamma+m)$. The test is exact and costs
+$O(1)$ per cone; we vectorize it over thousands of candidates, and a unit test confirms it against
+dense sampling on 150 random cases.
+
+%======================================================================
+\section{Method}
+\textbf{Structure.} \texttt{compute\_torque} has four parts (all state between calls lives in \texttt{memory}).
+\begin{enumerate}
+\item \textbf{Planner} (first call, all three legs). A leg $R_a\to R_b$ uses the direct geodesic if it
+passes the A5(c) test with margin $m=3^\circ$. Otherwise two searches run and the cheaper result is kept.
+(i) \emph{Single waypoint}: 3000 candidates $W$ (half near the geodesic, $\Gamma(\sigma)\exp([\delta])$ with
+$\|\delta\|\le120^\circ$; half uniform, $R_aQ$), kept if both $R_a\to W$ and $W\to R_b$ pass the test.
+The three best are refined by 60 iterations of local random search (perturbations shrinking from
+$10^\circ$ to $0.2^\circ$). (ii) \emph{Roadmap}: 300 safe sampled attitudes plus the endpoints, edges =
+safe geodesics, Dijkstra, then the same refinement (allows any number of waypoints). The cost of a path
+is its estimated execution time: a trapezoidal profile with the A3(c) acceleration $\alpha(\hatu)$ of each
+axis plus 1~s per stop. If nothing is found, margins of $1.5^\circ$ and $0.5^\circ$ are tried. Candidates
+are generated relative to $R_a$ with a fixed seed, so a rotated world gives the same plan.
+\item \textbf{Time allocation.} Each geodesic (body axis $\hatu$, angle $\theta$) gets the time-optimal
+rest-to-rest profile under the exact constraint $|a_i\ddot\theta+g_i\dot\theta^2|\le f\tau_{\max,i}$, $a=I\hatu$,
+$g=\hatu\times I\hatu$ (A3a). For each speed $v$ this gives an interval $[\mathrm{lo}(v),\mathrm{hi}(v)]$ of
+feasible $\ddot\theta$. The profile accelerates with hi, brakes with lo so that it ends exactly at rest,
+and coasts at $v_{\mathrm{cap}}=\min(r\,\wmax,\ \text{speed where hi or }|\mathrm{lo}|\text{ drops to 30\% of its
+rest value})$. The profile is tabulated on 600 speeds.
+\item \textbf{Tracking.} Computed torque (A1):
+$\tau=I(R_e\Delta\omega_{\mathrm{ref}}/\Delta t)+\omega\times I\omega+\lambda\,I(K_pe+K_d(R_e\omega_{\mathrm{ref}}-\omega))$,
+with $R_e=R^\top R_{\mathrm{ref}}$ and $e=\log(R_e)^\vee$. The feedforward uses the reference's \emph{average}
+acceleration over the hold period, and $\lambda\in[0,1]$ is the largest feedback fraction that keeps every
+axis inside the torque box. A rate guard removes any acceleration that would push $\|\omega\|$ past
+$0.99\,\wmax$.
+\item \textbf{Torque-loss adaptation.} Over one period the applied torque is constant, so
+$\hat\tau=I(\omega_k-\omega_{k-1})/\Delta t+\bar\omega\times I\bar\omega$ recovers it from the measured
+rates. If $\hat\tau_i$ falls short of the command on a loaded axis, the limits are lowered to the delivered
+fraction (all axes) and the remaining pieces are re-timed (A4); the current piece restarts from the
+measured attitude and rate. A re-time is also triggered if the tracking error exceeds $1^\circ$, but only
+if the direct way back passes the cone test with $0.5^\circ$.
+\end{enumerate}
+\textbf{Sequencing.} Leg $k$ runs while the simulator's \texttt{target\_index} is $k$. The next piece starts
+only after settling on the waypoint (error $<0.5^\circ$, rate $<0.1^\circ$/s), every leg and piece starts
+from the measured state, and after the last piece the target is held until the 5~s dwell completes. Why
+it can always brake before a cone: every piece is certified clear over its whole arc and \emph{ends at
+rest} at a safe attitude, with the braking phase built into the profile using at most $f\tmax$.
+
+\begin{table}[H]
+\centering\small
+\caption{Parameters, and how they were chosen (sweeps on the 30 public missions; all variants 30/30).}
+\label{tab:par}
+\begin{tabular}{@{}llp{10.5cm}@{}}
+\toprule
+parameter & value & choice\\
+\midrule
+torque fraction $f$ & 0.95 & $f=0.85/0.90/0.95$ gave $C=1.529/1.564/1.598$; halving it gives $C=1.180$
+($1.35\times$ slower, cf.\ $\sqrt2$ from A4). With adaptation, robustness no longer depends on $f$.\\
+rate fraction $r$ & 0.96 & $r=0.98$ gains only $+0.005$ and leaves less slack to the rate limit; halving gives $C=1.208$.\\
+cone margin $m$ & $3^\circ$ ($1.5^\circ$, $0.5^\circ$) & $1^\circ$ gives only $C=1.606$; doubling to $6^\circ$ costs 1\% ($C=1.585$).\\
+$\omega_n,\ \zeta$ & 0.5~rad/s, 1 & doubling or halving $\omega_n$: no change (nominal tracking error $\sim10^{-4}$~rad).\\
+samples / roadmap / refine & 3000 / 300 / 60 & doubling the samples: $+0.001$; no refinement: $-0.014$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Implementation details that mattered.} \emph{Logarithm near $\pi$:} leg rotations reach
+$170^\circ$ and waypoint candidates $180^\circ$, so the batched logarithm goes through the unit quaternion
+(Shepperd's method), which is accurate at every angle; it is checked against \texttt{log\_so3},
+including $\pi-10^{-5}$. \emph{Saturation:} the controller never relies on the simulator's clipping (0\%
+clipped commands on all public missions); feedback is scaled, not clipped. \emph{Switching targets:} the
+simulator's target index drives the leg; restarting from the measured state removes the up-to-$0.5^\circ$
+offset accepted at acquisition. \emph{Planning time:} 0.7~s on average and 1.4~s at most per public
+mission (3.8~s at most on 180 random missions), far below the 60~s budget; the seeds are fixed.
+
+%======================================================================
+\section{Results}
+\textbf{Public missions.} Table~\ref{tab:res} compares the baseline PD controller with ours. Every
+mission succeeds; $T_{\mathrm{ref}}/T$ ranges from 1.41 to 1.86. The minimum clearance is exactly the
+planned $3.00^\circ$ and the peak rate exactly $0.96\,\wmax$. Every direct leg uses its geodesic; every
+leg whose geodesic enters a cone needed exactly one waypoint (20 legs in each of the detour and
+demanding families). As further checks, three world-rotated copies of each mission give 90/90 with
+identical times, 180 random missions drawn from the Table~1.1 rules give 180/180, and 50 substeps
+change no outcome.
+
+\begin{table}[H]
+\centering\small
+\caption{Public missions: success and mean $T_{\mathrm{ref}}/T$ per family.}
+\label{tab:res}
+\begin{tabular}{lcccc}
+\toprule
+& direct & detour & demanding & all (competition score $C$)\\
+\midrule
+baseline PD (placeholder) & 10/10, 0.552 & 0/10, 0 & 0/10, 0 & 10/30, 0.184\\
+\textbf{our controller} & \textbf{10/10, 1.440} & \textbf{10/10, 1.655} & \textbf{10/10, 1.699} & \textbf{30/30, 1.598}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.495\linewidth}\includegraphics[width=\linewidth]{figures/detour_08.png}
+\caption{\texttt{detour\_08} (the baseline fails here, Fig.~1.2 of the handout): $T=283.5$~s,
+$T_{\mathrm{ref}}/T=1.73$. Legs 1 and 3 go around the Sun through one waypoint each.}\end{subfigure}\hfill
+\begin{subfigure}{0.495\linewidth}\includegraphics[width=\linewidth]{figures/demanding_06.png}
+\caption{\texttt{demanding\_06}, the smallest clearance ($3.0000^\circ$, at the Moon cone):
+$T=340.9$~s, $T_{\mathrm{ref}}/T=1.58$.}\end{subfigure}
+\caption{Sky maps and time histories. Each piece shows the profile of Section~3: accelerate at
+$0.95\,\tmax$ on the limiting axis, coast at $0.96\,\wmax$, brake to rest; clearance touches $3^\circ$ only
+at planned tangencies.}
+\label{fig:sky}
+\end{figure}
+
+\textbf{Torque-loss experiment.} \emph{Prediction.} Without adaptation, the plan uses $f=0.95$, so
+nothing changes for $s\ge0.95$; below that, the time-based reference asks for more than the wheels give,
+the spacecraft lags, and the saturated PD law of A1 overshoots, so failures should appear soon below
+$s=0.95$. With adaptation, the first loaded step reveals $s$, and the same safe paths are re-timed for
+$f\,s\,\tmax$. Every mission should therefore succeed, and the torque-limited phases should slow by
+$1/\sqrt s$ (A4), so mean $T_{\mathrm{ref}}/T\approx C(1)\sqrt s$. The coasts at $\wmax$ do not slow down, so
+the ratio should sit slightly above that curve. \emph{Results} (Table~\ref{tab:loss},
+Fig.~\ref{fig:loss}). With adaptation, all 30 missions succeed at every tested $s$ down to 0.02, and the
+ratio follows $C(1)\sqrt s$ closely: slightly above it for $s\ge0.1$, within 1\% below it at
+$s=0.02$, where waypoint settling dominates. With adaptation off, $s=0.95$ is unchanged as predicted,
+$s=0.9$ is $30\%$ slower but still succeeds, and the first failures appear at $s=0.8$ (27/30), dropping
+to 2/30 at $s=0.5$.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.40\linewidth}\centering\footnotesize
+\captionof{table}{Torque loss: success per family (direct/detour/demanding) and mean $T_{\mathrm{ref}}/T$.}
+\label{tab:loss}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{adaptive (submitted)} & \multicolumn{2}{c}{adaptation off}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$s$ & success & $T_{\mathrm{ref}}/T$ & success & $T_{\mathrm{ref}}/T$\\
+\midrule
+1.00 & 10/10/10 & 1.598 & 10/10/10 & 1.598\\
+0.95 & 10/10/10 & 1.591 & 10/10/10 & 1.598\\
+0.90 & 10/10/10 & 1.533 & 10/10/10 & 1.120\\
+0.80 & 10/10/10 & 1.460 & 10/9/8 & 0.647\\
+0.70 & 10/10/10 & 1.378 & 8/4/4 & 0.296\\
+0.60 & 10/10/10 & 1.286 & 0/3/1 & 0.065\\
+0.50 & 10/10/10 & 1.182 & 0/2/0 & 0.023\\
+0.40 & 10/10/10 & 1.064 & & \\
+0.30 & 10/10/10 & 0.928 & & \\
+0.20 & 10/10/10 & 0.764 & & \\
+0.10 & 10/10/10 & 0.540 & & \\
+0.05 & 10/10/10 & 0.375 & & \\
+0.02 & 10/10/10 & 0.224 & & \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/torque_loss.png}
+\captionof{figure}{Torque-loss experiment on the 30 public missions: success rate and mean
+$T_{\mathrm{ref}}/T$ versus the hidden torque scale $s$, with the A4 prediction $C(1)\sqrt s$.}
+\label{fig:loss}
+\end{minipage}
+\end{figure}
+
+%======================================================================
+\section{Failure analysis}
+No public mission failed, and the submitted controller had no failure in the torque-loss experiment
+down to $s=0.02$. We therefore analyse the first three failures of the same controller with adaptation
+off (\texttt{ADAPT\_TORQUE = False}), at $s=0.8$. Following Fig.~1.3 of the handout, we compute along
+each trace the clearance of the violated cone and the stopping angle $v^2/2\alpha$ of the approach. Here
+$v=\omega\cdot n$ is the rate at which the clearance shrinks (A2) and
+$\alpha=\sum_i|(I^{-1}n)_i|\,s\,\tau_{\max,i}$ is the largest rate at which the \emph{actual} torque can
+reduce it. The failure becomes unavoidable at the last time the stopping angle is below the clearance
+(Fig.~\ref{fig:fail}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/failure_analysis.png}
+\caption{Clearance (black) and stopping angle (red) during the failing leg; the dashed line marks the
+point of no return. Adaptation off, $s=0.8$.}
+\label{fig:fail}
+\end{figure}
+
+\begin{itemize}
+\item \texttt{demanding\_01} (leg 1, two pieces; sky map in Appendix~B). The profile commands $0.95\tmax$
+on the limiting axis but only $0.8\tmax$ is delivered, so the spacecraft lags: when the reference of the
+first piece ends ($t=65.7$~s) the tracking error is already $11.7^\circ$. The saturated PD law then
+overshoots the waypoint and oscillates for 90~s before the settle test passes ($t=156.4$~s). On the second
+piece the error grows again (up to $16.9^\circ$). The failure becomes unavoidable at $t=188.1$~s, at a
+clearance of $4.8^\circ$, and the sensor enters the Sun cone at $t=195.2$~s.
+\item \texttt{detour\_10} (leg 3, two pieces). The same lag (error up to $16.0^\circ$) leaves the
+spacecraft chasing its reference at nearly $\wmax$. Because the feedback pulls along the shortest rotation
+from the \emph{current} attitude to the reference, not along the certified geodesic, the sensor cuts toward
+the Sun. The stopping angle exceeds the clearance at $t=553.1$~s, while the clearance is still
+$31.7^\circ$: 20.3~s before the violation ($t=573.4$~s), the approach is already too fast to stop.
+\item \texttt{demanding\_06} (leg 2, direct geodesic, which is itself $\ge3^\circ$ clear). The error
+reaches $17.9^\circ$ when the reference ends ($t=292.8$~s). An earlier approach to the Moon cone
+($t\approx270$~s) is still stopped, but the next one is not: no return at $t=344.4$~s (clearance
+$0.9^\circ$), violation at $t=347.1$~s.
+\end{itemize}
+\textbf{Responsible part.} In all three runs, the cause is the time-based reference combined with the
+PD feedback once its error is large, not the planner. The paths are certified, but the reference was
+timed for $0.95\tmax$, so it is infeasible at $s=0.8$. With a large error, the PD law (i) leaves the
+certified path and (ii) brakes too late when saturated (A1, A2). The adaptation removes the cause: the
+first loaded step reveals $s$, and re-timing keeps the tracking error below $1^\circ$. One failure of an
+earlier version is also instructive: at $s=0.05$, \texttt{demanding\_01} hit the Sun because new legs
+started from the planned target instead of the measured attitude. The $0.5^\circ$ offset accepted at
+acquisition could not be removed with $5\%$ of $0.05\tmax$ of feedback headroom, and a re-time was
+refused by the $0.5^\circ$ cone test. Restarting every piece from the measured state fixed it, which
+shows that the sequencing layer was responsible.
+
+%======================================================================
+\section{Conclusion}
+Planning certified geodesic chains with the exact A5 test, executing them with time-optimal profiles
+under the exact A3 torque bound, and re-timing them online (A4) completes all public missions
+(mean $T_{\mathrm{ref}}/T=1.60$) and tolerates hidden torque loss down to $s=0.02$. The main limitation is
+speed: the spacecraft stops at every waypoint and turns about a fixed axis on each piece, which is not
+time-optimal. Blending through the waypoints without stopping would be the next improvement.
+
+\begin{thebibliography}{9}\small
+\bibitem{mr} K.~M.~Lynch and F.~C.~Park, \emph{Modern Robotics: Mechanics, Planning, and Control}, Cambridge University Press, 2017.
+\bibitem{handout} ECE 470, \emph{Final Project: Safe Slews} (handout), 2026.
+\bibitem{shep} S.~W.~Shepperd, ``Quaternion from rotation matrix,'' \emph{J. Guidance and Control}, 1(3):223--224, 1978.
+\end{thebibliography}
+
+\appendix
+\section{Reproducing the results}
+\small
+\begin{verbatim}
+cd safe_slews && python3 -m venv .venv && source .venv/bin/activate
+python -m pip install -r requirements.txt
+python tests/test_envelope.py && python tests/test_my_controller.py
+python run_all.py --jobs 8 && python visualize.py          # Table 3, Figure 1
+python report/make_report_data.py                          # every number and figure in this report
+python tools/make_variants.py --hidden-torque-scale 0.8 --out missions/loss080.json
+python run_all.py --missions missions/loss080.json --out results_loss080            # adaptive
+python run_all.py --controller tools/controller_no_adapt.py \
+       --missions missions/loss080.json --out results_noadapt_loss080              # ablation
+\end{verbatim}
+\normalsize
+
+\section{\texorpdfstring{Sky map of a failure (adaptation off, $s=0.8$)}{Sky map of a failure (adaptation off, s = 0.8)}}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/demanding_01_loss0.80_skymap.png}
+\caption{\texttt{demanding\_01} with adaptation off at $s=0.8$. The spacecraft lags its reference,
+overshoots the first waypoint and oscillates around it, then crosses into the Sun cone on the way to $T_1$.}
+\end{figure}
+
+\end{document}

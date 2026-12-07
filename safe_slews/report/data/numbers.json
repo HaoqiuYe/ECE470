@@ -1,0 +1,1413 @@
+{
+ "public": {
+  "direct": {
+   "ok": 10,
+   "n": 10,
+   "ratio": 1.4395080300302951
+  },
+  "detour": {
+   "ok": 10,
+   "n": 10,
+   "ratio": 1.6545520879056135
+  },
+  "demanding": {
+   "ok": 10,
+   "n": 10,
+   "ratio": 1.6987547917541275
+  },
+  "ALL": {
+   "ok": 30,
+   "n": 30,
+   "ratio": 1.5976049698966786
+  }
+ },
+ "public_rows": [
+  {
+   "name": "direct_01",
+   "family": "direct",
+   "completion_time": 216.70000000003705,
+   "T_ref": 312.8,
+   "speed_ratio": 1.4434702353481612,
+   "min_clearance_deg": 69.22259989092312,
+   "max_rate_dps": 2.8800159333630493,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.23360666701046284
+  },
+  {
+   "name": "direct_02",
+   "family": "direct",
+   "completion_time": 233.0000000000454,
+   "T_ref": 329.4,
+   "speed_ratio": 1.4137339055791236,
+   "min_clearance_deg": 22.284598515643854,
+   "max_rate_dps": 2.880019914874706,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.24158255799466133
+  },
+  {
+   "name": "direct_03",
+   "family": "direct",
+   "completion_time": 245.900000000052,
+   "T_ref": 359.3,
+   "speed_ratio": 1.4611630744201873,
+   "min_clearance_deg": 27.746546358701778,
+   "max_rate_dps": 2.8800166089364962,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.49890380003307655
+  },
+  {
+   "name": "direct_04",
+   "family": "direct",
+   "completion_time": 256.0000000000571,
+   "T_ref": 372.9,
+   "speed_ratio": 1.4566406249996748,
+   "min_clearance_deg": 25.434010033132747,
+   "max_rate_dps": 2.8800118575845035,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.5178779429843416
+  },
+  {
+   "name": "direct_05",
+   "family": "direct",
+   "completion_time": 212.00000000003465,
+   "T_ref": 302.3,
+   "speed_ratio": 1.425943396226182,
+   "min_clearance_deg": 63.8295121335804,
+   "max_rate_dps": 2.8800101732208008,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.43384800500643905
+  },
+  {
+   "name": "direct_06",
+   "family": "direct",
+   "completion_time": 216.2000000000368,
+   "T_ref": 310.7,
+   "speed_ratio": 1.4370952821459164,
+   "min_clearance_deg": 60.13300059682051,
+   "max_rate_dps": 2.880012286721183,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.24263421798696072
+  },
+  {
+   "name": "direct_07",
+   "family": "direct",
+   "completion_time": 210.80000000003403,
+   "T_ref": 299.4,
+   "speed_ratio": 1.4203036053128635,
+   "min_clearance_deg": 28.242333329891196,
+   "max_rate_dps": 2.8800194633225407,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.2194410100219102
+  },
+  {
+   "name": "direct_08",
+   "family": "direct",
+   "completion_time": 198.8000000000279,
+   "T_ref": 285.1,
+   "speed_ratio": 1.4341046277663985,
+   "min_clearance_deg": 41.193479447549116,
+   "max_rate_dps": 2.880000560866751,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.20145801797661989
+  },
+  {
+   "name": "direct_09",
+   "family": "direct",
+   "completion_time": 212.60000000003495,
+   "T_ref": 311.0,
+   "speed_ratio": 1.4628410159922336,
+   "min_clearance_deg": 29.08527433137991,
+   "max_rate_dps": 2.8800195868128258,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.4371857949809055
+  },
+  {
+   "name": "direct_10",
+   "family": "direct",
+   "completion_time": 259.9000000000536,
+   "T_ref": 374.2,
+   "speed_ratio": 1.4397845325122078,
+   "min_clearance_deg": 37.82462423360378,
+   "max_rate_dps": 2.880016719475397,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.270791402010218
+  },
+  {
+   "name": "detour_01",
+   "family": "detour",
+   "completion_time": 310.50000000000756,
+   "T_ref": 478.7,
+   "speed_ratio": 1.5417069243155823,
+   "min_clearance_deg": 3.000141285552472,
+   "max_rate_dps": 2.8800316175295997,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 1.3942876409619203
+  },
+  {
+   "name": "detour_02",
+   "family": "detour",
+   "completion_time": 304.0000000000135,
+   "T_ref": 525.8,
+   "speed_ratio": 1.729605263157818,
+   "min_clearance_deg": 3.0006840036507985,
+   "max_rate_dps": 2.8800239954143367,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.7100961149708382
+  },
+  {
+   "name": "detour_03",
+   "family": "detour",
+   "completion_time": 282.80000000003275,
+   "T_ref": 450.4,
+   "speed_ratio": 1.592644978783408,
+   "min_clearance_deg": 3.0000924051233935,
+   "max_rate_dps": 2.8800330425652194,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.7081395160194006
+  },
+  {
+   "name": "detour_04",
+   "family": "detour",
+   "completion_time": 352.899999999969,
+   "T_ref": 551.2,
+   "speed_ratio": 1.561915556815099,
+   "min_clearance_deg": 3.0000486823518027,
+   "max_rate_dps": 2.88001470036359,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 1.3978049059742261
+  },
+  {
+   "name": "detour_05",
+   "family": "detour",
+   "completion_time": 302.50000000001484,
+   "T_ref": 480.8,
+   "speed_ratio": 1.5894214876032278,
+   "min_clearance_deg": 3.0002698399821432,
+   "max_rate_dps": 2.880028252012254,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 1.2604693360108286
+  },
+  {
+   "name": "detour_06",
+   "family": "detour",
+   "completion_time": 288.50000000002757,
+   "T_ref": 482.5,
+   "speed_ratio": 1.6724436741766167,
+   "min_clearance_deg": 3.0000413014415237,
+   "max_rate_dps": 2.880023108672526,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 1.351268334006818
+  },
+  {
+   "name": "detour_07",
+   "family": "detour",
+   "completion_time": 327.1999999999924,
+   "T_ref": 515.1,
+   "speed_ratio": 1.5742665036675185,
+   "min_clearance_deg": 3.000553982963925,
+   "max_rate_dps": 2.880012101331951,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.7193190170291928
+  },
+  {
+   "name": "detour_08",
+   "family": "detour",
+   "completion_time": 283.5000000000321,
+   "T_ref": 490.5,
+   "speed_ratio": 1.7301587301585342,
+   "min_clearance_deg": 3.0006341571832524,
+   "max_rate_dps": 2.880029892166612,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.8064002699775301
+  },
+  {
+   "name": "detour_09",
+   "family": "detour",
+   "completion_time": 311.30000000000683,
+   "T_ref": 554.6,
+   "speed_ratio": 1.7815611949887178,
+   "min_clearance_deg": 3.000374219932151,
+   "max_rate_dps": 2.88003126972608,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.7116066460021102
+  },
+  {
+   "name": "detour_10",
+   "family": "detour",
+   "completion_time": 302.80000000001456,
+   "T_ref": 536.5,
+   "speed_ratio": 1.771796565389611,
+   "min_clearance_deg": 3.0981526740091856,
+   "max_rate_dps": 2.8800269790575523,
+   "omega_max_dps": 3.0000000000000004,
+   "controller_time_s": 0.6928335279726525
+  },
+  {
+   "name": "demanding_01",
+   "family": "demanding",
+   "completion_time": 384.6999999999401,
+   "T_ref": 646.2,
+   "speed_ratio": 1.6797504549001838,
+   "min_clearance_deg": 3.000152792733816,
+   "max_rate_dps": 2.3383432154338686,
+   "omega_max_dps": 2.4357581242412487,
+   "controller_time_s": 0.7917026480181448
+  },
+  {
+   "name": "demanding_02",
+   "family": "demanding",
+   "completion_time": 297.30000000001957,
+   "T_ref": 496.5,
+   "speed_ratio": 1.6700302724519587,
+   "min_clearance_deg": 3.000280762041257,
+   "max_rate_dps": 2.82007914998661,
+   "omega_max_dps": 2.9375539796561903,
+   "controller_time_s": 0.8214908680074586
+  },
+  {
+   "name": "demanding_03",
+   "family": "demanding",
+   "completion_time": 416.39999999991124,
+   "T_ref": 729.0,
+   "speed_ratio": 1.750720461095474,
+   "min_clearance_deg": 3.0001579696010623,
+   "max_rate_dps": 1.993517706110234,
+   "omega_max_dps": 2.0765664195424245,
+   "controller_time_s": 0.7771066779823741
+  },
+  {
+   "name": "demanding_04",
+   "family": "demanding",
+   "completion_time": 443.19999999988687,
+   "T_ref": 714.8,
+   "speed_ratio": 1.6128158844769458,
+   "min_clearance_deg": 3.000567837606194,
+   "max_rate_dps": 2.2482109392806877,
+   "omega_max_dps": 2.341880234359296,
+   "controller_time_s": 0.8038089049941846
+  },
+  {
+   "name": "demanding_05",
+   "family": "demanding",
+   "completion_time": 309.8000000000082,
+   "T_ref": 523.6,
+   "speed_ratio": 1.6901226597804588,
+   "min_clearance_deg": 3.001022762394777,
+   "max_rate_dps": 2.416334401782601,
+   "omega_max_dps": 2.517007942381128,
+   "controller_time_s": 1.0776182189865722
+  },
+  {
+   "name": "demanding_06",
+   "family": "demanding",
+   "completion_time": 340.8999999999799,
+   "T_ref": 538.3,
+   "speed_ratio": 1.5790554414785323,
+   "min_clearance_deg": 3.000037367606129,
+   "max_rate_dps": 2.7673456897529456,
+   "omega_max_dps": 2.8826358377211045,
+   "controller_time_s": 1.1206933930170635
+  },
+  {
+   "name": "demanding_07",
+   "family": "demanding",
+   "completion_time": 400.09999999992607,
+   "T_ref": 675.3,
+   "speed_ratio": 1.6878280429895645,
+   "min_clearance_deg": 3.0000844535290887,
+   "max_rate_dps": 2.642753749720247,
+   "omega_max_dps": 2.8011042049582713,
+   "controller_time_s": 1.0486399830142545
+  },
+  {
+   "name": "demanding_08",
+   "family": "demanding",
+   "completion_time": 265.00000000004894,
+   "T_ref": 454.6,
+   "speed_ratio": 1.7154716981128908,
+   "min_clearance_deg": 3.0001436766735714,
+   "max_rate_dps": 2.7580913821696043,
+   "omega_max_dps": 2.872973297338698,
+   "controller_time_s": 0.9366266210136018
+  },
+  {
+   "name": "demanding_09",
+   "family": "demanding",
+   "completion_time": 329.5999999999902,
+   "T_ref": 575.6,
+   "speed_ratio": 1.746359223301023,
+   "min_clearance_deg": 3.0003706366134617,
+   "max_rate_dps": 2.0441349029541134,
+   "omega_max_dps": 2.1292817582717505,
+   "controller_time_s": 0.6573530789837605
+  },
+  {
+   "name": "demanding_10",
+   "family": "demanding",
+   "completion_time": 302.2000000000151,
+   "T_ref": 560.7,
+   "speed_ratio": 1.8553937789542423,
+   "min_clearance_deg": 3.0001249691064955,
+   "max_rate_dps": 2.576599231411266,
+   "omega_max_dps": 2.683939588764121,
+   "controller_time_s": 0.6728382629926273
+  }
+ ],
+ "min_clearance_mission": "demanding_06",
+ "waypoints": {
+  "direct": {
+   "0": 30
+  },
+  "detour": {
+   "0": 10,
+   "1": 20
+  },
+  "demanding": {
+   "0": 10,
+   "1": 20
+  }
+ },
+ "loss_adapt": {
+  "1.00": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.4395080300302951
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6545520879056135
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6987547917541275
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.5976049698966786
+   }
+  },
+  "0.95": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.4345408989081307
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.651419495274577
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6864336796325854
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.5907980246050981
+   }
+  },
+  "0.90": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.3780263079998265
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.5874529722959123
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6320323780891701
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.5325038861283027
+   }
+  },
+  "0.80": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.309865962362893
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.5125214562742684
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.5571671632489856
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.459851527295382
+   }
+  },
+  "0.70": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.2335749228660364
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.4277281816572926
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.4728773204139767
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.378060141645769
+   }
+  },
+  "0.60": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.1489383575743857
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.3320658070837859
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.3770200162681792
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.2860080603087836
+   }
+  },
+  "0.50": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.0547895606388176
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.223733358778611
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.2677282739729667
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.1820837311301318
+   }
+  },
+  "0.40": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.9494568462543217
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.1003965958653334
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.1426132705977285
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.0641555709057942
+   }
+  },
+  "0.30": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.8286068879069708
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.9583712724213624
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.9964967726790176
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 0.927824977669117
+   }
+  },
+  "0.20": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.683527184527339
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.7881288749161528
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.8199145885136035
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 0.763856882652365
+   }
+  },
+  "0.10": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.4916122401185386
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.5636941705783233
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.5655405673950358
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 0.5402823260306325
+   }
+  },
+  "0.05": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.3426845977752495
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.375856446267406
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.4078836798935936
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 0.37547490797874966
+   }
+  },
+  "0.02": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.2069892402257023
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.23636766712403762
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.22907039522727857
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 0.22414243419233948
+   }
+  }
+ },
+ "loss_noadapt": {
+  "1.00": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.4395080300302951
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6545520879056135
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6987547917541275
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.5976049698966786
+   },
+   "failures": []
+  },
+  "0.95": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.4395080300302951
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6545520879056135
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.6987547917541275
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.5976049698966786
+   },
+   "failures": []
+  },
+  "0.90": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.9621298235707263
+   },
+   "detour": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.2032716570596962
+   },
+   "demanding": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 1.1955129792792902
+   },
+   "ALL": {
+    "ok": 30,
+    "n": 30,
+    "ratio": 1.1203048199699042
+   },
+   "failures": []
+  },
+  "0.80": {
+   "direct": {
+    "ok": 10,
+    "n": 10,
+    "ratio": 0.5559901947881271
+   },
+   "detour": {
+    "ok": 9,
+    "n": 10,
+    "ratio": 0.7142704532157335
+   },
+   "demanding": {
+    "ok": 8,
+    "n": 10,
+    "ratio": 0.6693020341372059
+   },
+   "ALL": {
+    "ok": 27,
+    "n": 30,
+    "ratio": 0.6465208940470222
+   },
+   "failures": [
+    {
+     "name": "detour_10_loss0.80",
+     "reason": "cone_violation",
+     "t": 573.3999999997685,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_01_loss0.80",
+     "reason": "cone_violation",
+     "t": 195.16000000002603,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_06_loss0.80",
+     "reason": "cone_violation",
+     "t": 347.13999999997424,
+     "message": "sensor entered cone 'moon'"
+    }
+   ]
+  },
+  "0.70": {
+   "direct": {
+    "ok": 8,
+    "n": 10,
+    "ratio": 0.30825795088536406
+   },
+   "detour": {
+    "ok": 4,
+    "n": 10,
+    "ratio": 0.26420217588109607
+   },
+   "demanding": {
+    "ok": 4,
+    "n": 10,
+    "ratio": 0.31652081957161743
+   },
+   "ALL": {
+    "ok": 16,
+    "n": 30,
+    "ratio": 0.2963269821126925
+   },
+   "failures": [
+    {
+     "name": "direct_04_loss0.70",
+     "reason": "cone_violation",
+     "t": 93.31999999999857,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "direct_10_loss0.70",
+     "reason": "timeout",
+     "t": 1039.8999999993443,
+     "message": ""
+    },
+    {
+     "name": "detour_01_loss0.70",
+     "reason": "cone_violation",
+     "t": 720.5199999996347,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_02_loss0.70",
+     "reason": "cone_violation",
+     "t": 916.1199999994568,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_04_loss0.70",
+     "reason": "cone_violation",
+     "t": 765.6199999995937,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_07_loss0.70",
+     "reason": "cone_violation",
+     "t": 542.2799999997968,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_09_loss0.70",
+     "reason": "cone_violation",
+     "t": 459.37999999987215,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_10_loss0.70",
+     "reason": "cone_violation",
+     "t": 802.4199999995602,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_01_loss0.70",
+     "reason": "cone_violation",
+     "t": 246.18000000005213,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_02_loss0.70",
+     "reason": "cone_violation",
+     "t": 172.56000000001447,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_04_loss0.70",
+     "reason": "timeout",
+     "t": 1852.699999998605,
+     "message": ""
+    },
+    {
+     "name": "demanding_05_loss0.70",
+     "reason": "cone_violation",
+     "t": 270.2400000000442,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_06_loss0.70",
+     "reason": "cone_violation",
+     "t": 479.9999999998534,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_07_loss0.70",
+     "reason": "timeout",
+     "t": 1768.9999999986812,
+     "message": ""
+    }
+   ]
+  },
+  "0.60": {
+   "direct": {
+    "ok": 0,
+    "n": 10,
+    "ratio": 0.0
+   },
+   "detour": {
+    "ok": 3,
+    "n": 10,
+    "ratio": 0.14103816756938298
+   },
+   "demanding": {
+    "ok": 1,
+    "n": 10,
+    "ratio": 0.05542550597418346
+   },
+   "ALL": {
+    "ok": 4,
+    "n": 30,
+    "ratio": 0.06548789118118882
+   },
+   "failures": [
+    {
+     "name": "direct_01_loss0.60",
+     "reason": "timeout",
+     "t": 968.2999999994094,
+     "message": ""
+    },
+    {
+     "name": "direct_02_loss0.60",
+     "reason": "timeout",
+     "t": 1006.9999999993742,
+     "message": ""
+    },
+    {
+     "name": "direct_03_loss0.60",
+     "reason": "timeout",
+     "t": 1084.4999999993038,
+     "message": ""
+    },
+    {
+     "name": "direct_04_loss0.60",
+     "reason": "cone_violation",
+     "t": 95.85999999999807,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "direct_05_loss0.60",
+     "reason": "timeout",
+     "t": 942.4999999994328,
+     "message": ""
+    },
+    {
+     "name": "direct_06_loss0.60",
+     "reason": "timeout",
+     "t": 968.2999999994094,
+     "message": ""
+    },
+    {
+     "name": "direct_07_loss0.60",
+     "reason": "timeout",
+     "t": 929.5999999994445,
+     "message": ""
+    },
+    {
+     "name": "direct_08_loss0.60",
+     "reason": "timeout",
+     "t": 903.6999999994681,
+     "message": ""
+    },
+    {
+     "name": "direct_09_loss0.60",
+     "reason": "timeout",
+     "t": 968.2999999994094,
+     "message": ""
+    },
+    {
+     "name": "direct_10_loss0.60",
+     "reason": "timeout",
+     "t": 1123.1999999992686,
+     "message": ""
+    },
+    {
+     "name": "detour_01_loss0.60",
+     "reason": "cone_violation",
+     "t": 995.5599999993846,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_02_loss0.60",
+     "reason": "cone_violation",
+     "t": 1253.3799999991502,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_03_loss0.60",
+     "reason": "cone_violation",
+     "t": 278.3800000000368,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_04_loss0.60",
+     "reason": "cone_violation",
+     "t": 1006.1399999993749,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_07_loss0.60",
+     "reason": "cone_violation",
+     "t": 757.2599999996013,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_09_loss0.60",
+     "reason": "cone_violation",
+     "t": 556.7799999997836,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_10_loss0.60",
+     "reason": "cone_violation",
+     "t": 1064.2199999993222,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_01_loss0.60",
+     "reason": "cone_violation",
+     "t": 277.40000000003766,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_02_loss0.60",
+     "reason": "cone_violation",
+     "t": 734.8399999996217,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_03_loss0.60",
+     "reason": "timeout",
+     "t": 2039.799999998435,
+     "message": ""
+    },
+    {
+     "name": "demanding_04_loss0.60",
+     "reason": "timeout",
+     "t": 2001.0999999984701,
+     "message": ""
+    },
+    {
+     "name": "demanding_05_loss0.60",
+     "reason": "cone_violation",
+     "t": 202.98000000003003,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_06_loss0.60",
+     "reason": "cone_violation",
+     "t": 657.2399999996923,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_07_loss0.60",
+     "reason": "timeout",
+     "t": 1910.6999999985524,
+     "message": ""
+    },
+    {
+     "name": "demanding_09_loss0.60",
+     "reason": "cone_violation",
+     "t": 541.3999999997976,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_10_loss0.60",
+     "reason": "cone_violation",
+     "t": 369.9199999999535,
+     "message": "sensor entered cone 'moon'"
+    }
+   ]
+  },
+  "0.50": {
+   "direct": {
+    "ok": 0,
+    "n": 10,
+    "ratio": 0.0
+   },
+   "detour": {
+    "ok": 2,
+    "n": 10,
+    "ratio": 0.06774791478167538
+   },
+   "demanding": {
+    "ok": 0,
+    "n": 10,
+    "ratio": 0.0
+   },
+   "ALL": {
+    "ok": 2,
+    "n": 30,
+    "ratio": 0.022582638260558462
+   },
+   "failures": [
+    {
+     "name": "direct_01_loss0.50",
+     "reason": "timeout",
+     "t": 1060.6999999993254,
+     "message": ""
+    },
+    {
+     "name": "direct_02_loss0.50",
+     "reason": "timeout",
+     "t": 1103.0999999992869,
+     "message": ""
+    },
+    {
+     "name": "direct_03_loss0.50",
+     "reason": "timeout",
+     "t": 1187.9999999992096,
+     "message": ""
+    },
+    {
+     "name": "direct_04_loss0.50",
+     "reason": "cone_violation",
+     "t": 102.87999999999667,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "direct_05_loss0.50",
+     "reason": "cone_violation",
+     "t": 117.75999999999371,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "direct_06_loss0.50",
+     "reason": "timeout",
+     "t": 1060.6999999993254,
+     "message": ""
+    },
+    {
+     "name": "direct_07_loss0.50",
+     "reason": "timeout",
+     "t": 1018.2999999993639,
+     "message": ""
+    },
+    {
+     "name": "direct_08_loss0.50",
+     "reason": "timeout",
+     "t": 989.9999999993896,
+     "message": ""
+    },
+    {
+     "name": "direct_09_loss0.50",
+     "reason": "timeout",
+     "t": 1060.6999999993254,
+     "message": ""
+    },
+    {
+     "name": "direct_10_loss0.50",
+     "reason": "cone_violation",
+     "t": 1184.6999999992127,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_01_loss0.50",
+     "reason": "cone_violation",
+     "t": 1339.339999999072,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_02_loss0.50",
+     "reason": "cone_violation",
+     "t": 1310.0599999990986,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_03_loss0.50",
+     "reason": "cone_violation",
+     "t": 435.9999999998934,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_04_loss0.50",
+     "reason": "cone_violation",
+     "t": 1111.799999999279,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_07_loss0.50",
+     "reason": "cone_violation",
+     "t": 1043.9799999993406,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_08_loss0.50",
+     "reason": "cone_violation",
+     "t": 295.8200000000209,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_09_loss0.50",
+     "reason": "cone_violation",
+     "t": 62.74000000000421,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "detour_10_loss0.50",
+     "reason": "cone_violation",
+     "t": 290.8800000000254,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_01_loss0.50",
+     "reason": "cone_violation",
+     "t": 337.23999999998324,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_02_loss0.50",
+     "reason": "cone_violation",
+     "t": 279.0000000000362,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_03_loss0.50",
+     "reason": "cone_violation",
+     "t": 1446.3599999989747,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_04_loss0.50",
+     "reason": "cone_violation",
+     "t": 262.14000000005154,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_05_loss0.50",
+     "reason": "cone_violation",
+     "t": 239.74000000004884,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_06_loss0.50",
+     "reason": "cone_violation",
+     "t": 747.6199999996101,
+     "message": "sensor entered cone 'moon'"
+    },
+    {
+     "name": "demanding_07_loss0.50",
+     "reason": "timeout",
+     "t": 2093.0999999983865,
+     "message": ""
+    },
+    {
+     "name": "demanding_08_loss0.50",
+     "reason": "cone_violation",
+     "t": 329.3599999999904,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_09_loss0.50",
+     "reason": "cone_violation",
+     "t": 726.6199999996292,
+     "message": "sensor entered cone 'sun'"
+    },
+    {
+     "name": "demanding_10_loss0.50",
+     "reason": "cone_violation",
+     "t": 475.7399999998573,
+     "message": "sensor entered cone 'moon'"
+    }
+   ]
+  }
+ },
+ "first_noadapt_failure_s": 0.8,
+ "failure_analysis": [
+  {
+   "name": "detour_10_loss0.80",
+   "fail_t": 573.3999999997685,
+   "cone": "sun",
+   "leg": 3,
+   "leg_start": 451.79999999987905,
+   "t_no_return": 553.099999999787,
+   "lead_time": 20.299999999981537,
+   "max_track_err_deg_leg": 16.043148219715356,
+   "first_seg_ref_done_t": 471.79999999986086,
+   "track_err_at_ref_done_deg": 1.4116176791343422,
+   "seg_switch_t": [
+    483.1999999998505
+   ],
+   "n_segments_leg": 2,
+   "clr_at_no_return_deg": 31.720501938447843
+  },
+  {
+   "name": "demanding_01_loss0.80",
+   "fail_t": 195.16000000002603,
+   "cone": "sun",
+   "leg": 1,
+   "leg_start": 0.0,
+   "t_no_return": 188.10000000002242,
+   "lead_time": 7.060000000003612,
+   "max_track_err_deg_leg": 16.87454893477858,
+   "first_seg_ref_done_t": 65.70000000000407,
+   "track_err_at_ref_done_deg": 11.711248250769078,
+   "seg_switch_t": [
+    156.4000000000062
+   ],
+   "n_segments_leg": 2,
+   "clr_at_no_return_deg": 4.808174354575258
+  },
+  {
+   "name": "demanding_06_loss0.80",
+   "fail_t": 347.13999999997424,
+   "cone": "moon",
+   "leg": 2,
+   "leg_start": 231.30000000004452,
+   "t_no_return": 344.3999999999767,
+   "lead_time": 2.739999999997508,
+   "max_track_err_deg_leg": 26.791596567603197,
+   "first_seg_ref_done_t": 292.80000000002366,
+   "track_err_at_ref_done_deg": 17.863153457383458,
+   "seg_switch_t": [],
+   "n_segments_leg": 1,
+   "clr_at_no_return_deg": 0.9351585839312433
+  }
+ ],
+ "A3": [
+  {
+   "mission": "direct_01",
+   "axis": "principal (min $I$)",
+   "alpha": 0.0020184408770098188,
+   "t_stop": 25.940753656058256,
+   "th_stop_deg": 38.91113048408739
+  },
+  {
+   "mission": "direct_01",
+   "axis": "principal (max $I$)",
+   "alpha": 0.0013490051366160368,
+   "t_stop": 38.813697693675216,
+   "th_stop_deg": 58.22054654051283
+  },
+  {
+   "mission": "direct_01",
+   "axis": "halfway (min, max)",
+   "alpha": 0.0019077813599133692,
+   "t_stop": 27.445428842122407,
+   "th_stop_deg": 41.16814326318361
+  },
+  {
+   "mission": "direct_01",
+   "axis": "A3(d) best (box vertex)",
+   "alpha": 0.002875160430924354,
+   "alpha_principal_best": 0.0020184408770098188
+  },
+  {
+   "mission": "detour_01",
+   "axis": "principal (min $I$)",
+   "alpha": 0.001987976768038106,
+   "t_stop": 26.338274371034423,
+   "th_stop_deg": 39.50741155655163
+  },
+  {
+   "mission": "detour_01",
+   "axis": "principal (max $I$)",
+   "alpha": 0.0014696910896533177,
+   "t_stop": 35.626450979015566,
+   "th_stop_deg": 53.439676468523345
+  },
+  {
+   "mission": "detour_01",
+   "axis": "halfway (min, max)",
+   "alpha": 0.0020784570714866145,
+   "t_stop": 25.191705076872015,
+   "th_stop_deg": 37.787557615308025
+  },
+  {
+   "mission": "detour_01",
+   "axis": "A3(d) best (box vertex)",
+   "alpha": 0.002961794383035641,
+   "alpha_principal_best": 0.001987976768038106
+  },
+  {
+   "mission": "demanding_01",
+   "axis": "principal (min $I$)",
+   "alpha": 0.00132594518168236,
+   "t_stop": 32.06165657336727,
+   "th_stop_deg": 39.04722023760608
+  },
+  {
+   "mission": "demanding_01",
+   "axis": "principal (max $I$)",
+   "alpha": 0.0007268131622509178,
+   "t_stop": 58.490959242609975,
+   "th_stop_deg": 71.23491458492549
+  },
+  {
+   "mission": "demanding_01",
+   "axis": "halfway (min, max)",
+   "alpha": 0.0007907306504075805,
+   "t_stop": 53.762933090171956,
+   "th_stop_deg": 65.4767505287125
+  },
+  {
+   "mission": "demanding_01",
+   "axis": "A3(d) best (box vertex)",
+   "alpha": 0.001941407223996638,
+   "alpha_principal_best": 0.00132594518168236
+  },
+  {
+   "mission": "demanding_03",
+   "axis": "principal (min $I$)",
+   "alpha": 0.0010020116168252319,
+   "t_stop": 36.170160653623064,
+   "th_stop_deg": 37.55487050138416
+  },
+  {
+   "mission": "demanding_03",
+   "axis": "principal (max $I$)",
+   "alpha": 0.0007248890623564927,
+   "t_stop": 49.99788662770766,
+   "th_stop_deg": 51.91196620959348
+  },
+  {
+   "mission": "demanding_03",
+   "axis": "halfway (min, max)",
+   "alpha": 0.0010981964623656684,
+   "t_stop": 33.002219911811515,
+   "th_stop_deg": 34.26565081961108
+  },
+  {
+   "mission": "demanding_03",
+   "axis": "A3(d) best (box vertex)",
+   "alpha": 0.0014884415165853401,
+   "alpha_principal_best": 0.0010020116168252319
+  }
+ ]
+}
