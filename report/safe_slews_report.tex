@@ -1,0 +1,339 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.74in,bottom=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[font=small,labelfont=bf,skip=4pt,hypcap=false]{caption}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.55em}{}
+\raggedbottom
+
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\degmark}{^{\circ}}
+\newcommand{\mission}[1]{\texttt{#1}}
+\newcommand{\reportauthors}{} % Enter both group members' names and NetIDs here.
+
+\begin{document}
+\thispagestyle{plain}
+{\small ECE 470 Final Project\par}
+{\LARGE\bfseries Safe Slews\par}
+\if\relax\detokenize\expandafter{\reportauthors}\relax\else
+  {\normalsize \reportauthors\par}
+\fi
+
+\section{Introduction}
+Our spacecraft has to acquire three full target attitudes in order while keeping its sensor away
+from the Sun and Moon. The reaction wheels have limited torque, so the spacecraft needs room to slow
+down even when its current pointing direction is clear. We check the entire shortest rotation to
+each target, add a waypoint when that rotation cuts too close to a cone, and track the resulting
+path with a timed torque controller. We evaluate the controller on the 30 public missions and repeat
+the runs with reduced wheel torque to see how much of the original performance it retains.
+
+\section{Analysis}
+We use the handout's convention that \(R\) maps body coordinates to world coordinates.\footnote{ECE
+470 course staff, \emph{Final Project: Safe Slews}, Sections 1.2--1.5 and Appendix B.} The skew
+matrix \([x]\) acts by cross product, \([x]y=x\times y\). The angular velocity \(\omega\), torque
+\(\tau\), and inertia \(I\) are in body coordinates.
+
+\subsection*{A1. Attitude error dynamics}
+For fixed \(R_d\), let \(Q=R\trans R_d=\exp([e])\). From \(\dot R=R[\omega]\) we have \(\dot
+Q=-[\omega]Q\). Near \(e=0\), \(Q\simeq\mathbb{I}+[e]\), so keeping the first-order terms gives
+\([\dot e]\simeq-[\omega]\) and \(\dot e\simeq-\omega\). With the computed-torque command
+\[
+  \tau_{\rm cmd}=I(K_p e-K_d\omega)+\omega\times(I\omega),
+\]
+Euler's equation gives \(\dot\omega=K_p e-K_d\omega\) when the command is applied. Substituting
+\(\omega\simeq-\dot e\) gives
+\[
+  \ddot e+K_d\dot e+K_pe\simeq 0,\qquad
+  K_p=\omega_n^2,\quad K_d=2\zeta\omega_n ,
+\]
+where the scalar gains act on all three axes. If the simulator clips the command, the linearized
+error equation has the additional right-hand side
+\(-I^{-1}(\tau_{\rm applied}-\tau_{\rm cmd})\). This residual changes the acceleration and can delay
+settling.
+
+\subsection*{A2. Pointing-constraint kinematics}
+For cone \(j\), let \(q=R\trans s_j\) and \(c_j=s_j\trans Rb=q\cdot b\), where \(b\) is the body
+sensor axis and \(s_j\) is the world cone axis. Differentiating with \(\dot q=q\times\omega\) gives
+\begin{align*}
+  \dot c_j &= \omega\cdot(b\times q),\\
+  \ddot c_j &= \big[I^{-1}(\tau-\omega\times I\omega)\big]\cdot(b\times q)
+               +\omega\cdot\big[b\times(q\times\omega)\big].
+\end{align*}
+For \(b\times q\ne0\), angular velocities in \(\operatorname{span}\{b,q\}\) leave clearance
+unchanged to first order, including roll about \(b\). If \(b\times q=0\), all angular velocities
+give \(\dot c_j=0\). Away from exact alignment, the clearance derivative is \(-\dot
+c_j/\sqrt{1-c_j^2}\). Torque first appears in \(\ddot c_j\), so a sensor closing on a cone can keep
+doing so while the wheels are already braking. The controller needs to account for that motion
+before the clearance runs out.
+
+\subsection*{A3. Turning and braking about a fixed body axis}
+\textbf{(a) Fixed-axis torque.} For \(R(t)=R(0)\exp([u]\theta(t))\) with \(\norm{u}=1\),
+differentiating gives \(\omega=u\dot\theta\) and \(\dot\omega=u\ddot\theta\). Euler's equation then
+gives
+\[
+  \tau=(Iu)\ddot\theta+g\dot\theta^2,\qquad g=u\times Iu .
+\]
+The second term is the gyroscopic torque \(\omega\times(I\omega)\). It vanishes on a principal axis.
+
+\textbf{(b) Constant braking.} At elapsed time \(h\) after braking begins,
+\(\dot\theta=\dot\theta_0-\alpha h\). Setting this to zero and integrating the rate up to that point
+gives
+\[
+  t_{\rm stop}=\frac{\dot\theta_0}{\alpha},\qquad
+  \theta_{\rm stop}=\dot\theta_0 t_{\rm stop}-\tfrac12\alpha t_{\rm stop}^2
+                   =\frac{\dot\theta_0^2}{2\alpha}.
+\]
+
+\newpage
+\subsection*{A3. Turning and braking about a fixed body axis (continued)}
+\textbf{(c) Torque during braking.} As the spacecraft slows, \(0\le\dot\theta\le\dot\theta_0\). Thus
+on each body axis
+\[
+ |\tau_i|=|-\alpha (Iu)_i+\dot\theta^2 g_i|
+ \le \alpha |(Iu)_i|+\dot\theta_0^2|g_i|.
+\]
+If \(\dot\theta_0^2|g_i|\le\tau_{\max,i}\) on every axis, this gives the sufficient bound
+\[
+ \alpha\le\alpha^*(u,\dot\theta_0)
+ =\min_{i:(Iu)_i\ne0}\frac{\tau_{\max,i}-\dot\theta_0^2|g_i|}{|(Iu)_i|}.
+\]
+The bound allows for the two torque terms to add with the same sign. Axes with \((Iu)_i=0\) require
+only the gyroscopic check. We evaluated it at \(\dot\theta_0=\omega_{\max}\) and used
+\(\alpha=\alpha^*\) in the stopping formulas.
+
+\begin{center}
+\captionof{table}{Fixed-axis braking examples from the public missions. The midpoint axis is
+\((u_{\min}+u_{\max})/\sqrt{2}\), using the minimum- and maximum-inertia eigenvectors with their
+largest-magnitude components positive.}
+\label{tab:braking}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Mission & Axis & \(\alpha^*\) (\(10^{-3}\,\mathrm{rad/s^2}\)) & \(t_{\rm stop}\) (s) & \(\theta_{\rm
+stop}\) (deg)\\
+\midrule
+\mission{direct\_01}    & \(u_{\min}\) & 2.018 & 25.94 & 38.91\\
+                        & Midpoint    & 1.908 & 27.45 & 41.17\\
+\mission{detour\_01}    & \(u_{\min}\) & 1.988 & 26.34 & 39.51\\
+                        & Midpoint    & 2.078 & 25.19 & 37.79\\
+\mission{demanding\_01} & \(u_{\min}\) & 1.326 & 32.06 & 39.05\\
+                        & Midpoint    & 0.791 & 53.76 & 65.48\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(d) Acceleration from rest.} At rest, \(\dot\omega=I^{-1}\tau\). The largest positive
+acceleration along \(u\) is \(\min_{i:(Iu)_i\ne0}\tau_{\max,i}/|(Iu)_i|\). To find the fastest
+direction over all \(u\), evaluate \(\norm{I^{-1}\tau}\) at the eight corners of the torque box. The
+norm is convex, so some corner attains the maximum. The maximizing axes point along the
+corresponding \(I^{-1}\tau\).
+
+\subsection*{A4. Time scaling}
+For a rest-to-rest motion \(R(t)\) over \(0\le t\le T\), set \(\tilde R(t)=R(t/c)\) over \(0\le t\le
+cT\). By the chain rule, \(\tilde\omega(t)=\omega(t/c)/c\) and
+\(\dot{\tilde\omega}(t)=\dot\omega(t/c)/c^2\). Both terms in Euler's equation therefore scale as
+\(1/c^2\), giving \(\tilde\tau(t)=\tau(t/c)/c^2\). For a clear path with a smooth timing law and
+bounded motion, take
+\[
+  c\ \ge\ \max\!\left(
+    1,\frac{\max_t\norm{\omega(t)}}{\omega_{\max}},
+    \sqrt{\max_{i,t}\frac{|\tau_i(t)|}{\tau_{\max,i}}}
+  \right).
+\]
+This preserves the pointing path and meets the rate and torque limits. The resulting time, including
+any target dwell, must still fit the mission deadline.
+
+\subsection*{A5. Shortest rotation and cone clearance}
+Let \(e=\log(R\trans R_d)^\vee\), \(\phi=\norm{e}\sigma\), and \(k=Re/\norm{Re}\). Since
+\(R[e]R\trans=[Re]\), conjugating the exponential gives
+\[
+ \Gamma(\sigma)=R\exp([e]\sigma)=\exp([k]\phi)R.
+\]
+The sensor direction \(d(\phi)=\exp([k]\phi)d_0\) with \(d_0=Rb\) traces a circular arc about \(k\).
+Write \(d_\parallel=k(k\cdot d_0)\) and \(d_\perp=d_0-d_\parallel\). Rodrigues' formula gives
+\[
+ s_j\cdot d(\phi)=A+B\cos\phi+C\sin\phi,\quad
+ (A,B,C)=\big(s_j\cdot d_\parallel,\ s_j\cdot d_\perp,\ s_j\cdot(k\times d_0)\big).
+\]
+Find the maximum by evaluating the two endpoints and the peak at
+\(\phi=\operatorname{atan2}(C,B)\bmod 2\pi\) if it lies in the arc. A margin \(m\) is satisfied when
+the maximum is at most \(\cos(\gamma_j+m)\). A zero turn is checked at \(d_0\), and if \(B=C=0\),
+the dot product is constant.
+
+\newpage
+\section{Method}
+\textbf{Path planning.} At the start of each leg, we apply A5 to the geodesic from the measured
+attitude to the full target attitude, using a \(5\degmark\) cone margin to leave room for tracking
+error. If that arc is blocked, we try 80 nearly uniform sensor directions on a sphere in the
+starting body frame. For each direction we form the minimum-angle waypoint attitude, check both
+connecting arcs, and keep the valid pair with the smallest sum of rotation angles. We chose a single
+waypoint and a fixed sample count to keep the search short. When none is found, the controller holds
+the measured attitude. We use the supplied \mission{log\_so3}, which recovers the axis from the
+symmetric part near \(\pi\).
+
+\textbf{Timing and tracking.} For a planned segment of angle \(\theta_f\) about \(u\), we use
+\(\theta(t)=\theta_f(3x^2-2x^3)\), \(x=t/D\), with duration \(D\). This gives zero reference rate at
+both ends. Its peak rate is \(1.5\theta_f/D\) and its peak acceleration magnitude is
+\(6\theta_f/D^2\). Combining these with A3, we choose
+\[
+  D=\max\!\left(
+  \frac{1.5\theta_f}{0.9\,\omega_{\max}},
+  \sqrt{\max_i\frac{6\theta_f|(Iu)_i|+(1.5\theta_f)^2|g_i|}
+                       {0.8\,\tau_{\max,i}}}
+  \right).
+\]
+The \(90\%\) rate and \(80\%\) torque factors leave room for feedback and tracking deviations. If
+\(R_r\) is the reference attitude, we rotate its desired rate and acceleration into the current body
+frame, calling the results \(\nu\) and \(a_r\). With \(e_r=\log(R\trans R_r)^\vee\), we command
+\[
+ \tau_{\rm cmd}=I\big[a_r-\omega\times\nu+\omega_n^2 e_r+
+                  2\omega_n(\nu-\omega)\big]+\omega\times(I\omega).
+\]
+We used \(\omega_n=0.16\,\mathrm{rad/s}\) and critical damping to correct tracking error and settle
+at the target. The simulator clips each torque component. We hold the final reference with zero
+desired rate and acceleration until the simulator advances the target after the \(5\) s dwell inside
+\(0.5\degmark\) and \(0.05\degmark/\mathrm{s}\). We then replan from the measured attitude. In a
+timed rerun, the longest planning call took about \(12\) ms. In the nominal sweep, total controller
+time including planning was at most \(0.27\) s per mission, against a \(60\) s budget.
+
+\section{Results}
+\textbf{Public missions.} All 30 missions succeeded at the default \(0.1\) s control period and
+\(0.02\) s integration step. Table~\ref{tab:results} summarizes the runner's \mission{summary.csv}
+outputs by family. Figures~\ref{fig:detour08} and \ref{fig:detour06} show a successful detour and
+the run with the smallest clearance.
+
+\textbf{Torque-loss prediction.} Our conservative all-pass estimate was \(s\approx0.8\), where \(s\)
+is the available fraction of nominal torque. The planned feedforward term fits at that level,
+although feedback can clip. As a check, the largest command in the nominal sweep was \(84.4\%\) of a
+rated axis limit. The \(80\%\) torque cap makes a torque-limited reference segment
+\(1/\sqrt{0.8}\approx1.12\) times as long as the same design using the full torque budget (A4).
+
+\begin{center}
+\captionof{table}{Missions passed and mean \(T_{\rm ref}/T\). Each family cell gives passes out of
+ten and its mean ratio. Failed runs contribute zero to the ratio.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+Torque fraction \(s\) & Direct & Detour & Demanding & All\\
+\midrule
+1.0 (nominal) & \(10/10,\ 1.097\) & \(10/10,\ 1.151\) & \(10/10,\ 1.199\) & \(30/30,\ 1.149\)\\
+0.9 & \(10/10,\ 1.097\) & \(10/10,\ 1.151\) & \(10/10,\ 1.199\) & \(30/30,\ 1.149\)\\
+0.8 & \(10/10,\ 1.097\) & \(10/10,\ 1.151\) & \(10/10,\ 1.199\) & \(30/30,\ 1.149\)\\
+0.7 & \(10/10,\ 1.095\) & \(10/10,\ 1.149\) & \(10/10,\ 1.198\) & \(30/30,\ 1.147\)\\
+0.6 & \(10/10,\ 1.065\) & \(10/10,\ 1.112\) & \(10/10,\ 1.183\) & \(30/30,\ 1.120\)\\
+0.5 & \(10/10,\ 0.897\) & \(10/10,\ 0.992\) & \(10/10,\ 1.073\) & \(30/30,\ 0.987\)\\
+0.4 & \(10/10,\ 0.562\) & \(7/10,\ 0.509\) & \(8/10,\ 0.601\) & \(25/30,\ 0.558\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In each loss run, the simulator clipped torque to \(s\tau_{\max}\), kept the nominal limits visible
+to our controller, and extended the deadline by \(1/\sqrt{s}\) while keeping \(T_{\rm ref}\) fixed.
+Every mission passed at our predicted \(s=0.8\) and down to \(s=0.5\). Mean completion time rose
+from \(412.2\) to \(477.9\) s at \(s=0.5\), about \(16\%\). The first failures appeared at
+\(s=0.4\). Four runs entered cones and \mission{demanding\_08} exceeded the rate limit.
+
+\newpage
+\subsection*{Public mission traces}
+The sky maps show the world-frame sensor direction and shaded keep-out cones. The dot marks the
+start, and the stars mark the targets. Track colors correspond to the active target. Vertical lines
+in the attitude-error histories mark target acquisitions. Dashed horizontal lines show the attitude
+tolerance, speed limit, and zero cone clearance in their respective panels.
+
+\begin{center}
+\includegraphics[width=\linewidth]{detour_08.pdf}
+\captionof{figure}{\mission{detour\_08}, a successful nominal detour. Our planner used waypoints on
+legs 1 and 3. The run finished in \(383.3\) s, reached a peak speed of \(2.34\degmark/\mathrm{s}\)
+against a \(3.00\degmark/\mathrm{s}\) limit, and kept at least \(5.31\degmark\) of clearance.}
+\label{fig:detour08}
+\end{center}
+
+\begin{center}
+\includegraphics[width=\linewidth]{detour_06.pdf}
+\captionof{figure}{\mission{detour\_06}, the smallest clearance of the 30 nominal runs. The first
+leg was direct, and legs 2 and 3 used waypoints. The run finished in \(415.3\) s, with
+\(5.06\degmark\) minimum clearance and peak speed \(2.19\degmark/\mathrm{s}\).}
+\label{fig:detour06}
+\end{center}
+
+\newpage
+\section{Failure analysis}
+With no nominal failures, we examined three of the cone violations at \(s=0.4\). We used the
+recorded attitude and angular velocity to compare clearance \(\delta=\arccos c_j-\gamma_j\) to the
+remaining stopping angle. For closing states, we used \(v=-\dot\delta>0\) and estimated the stopping
+angle as \(v^2/(2a)\) (A3), with \(a=\max_{\tau}\ddot\delta>0\) from A2 at the current state and the
+reduced torque limits. The estimate treats the best instantaneous braking acceleration as constant.
+It first stayed above the remaining clearance at the times in Table~\ref{tab:failure}.
+
+\begin{center}
+\includegraphics[width=\linewidth]{braking.pdf}
+\captionof{figure}{Final approach to the violated cone at \(s=0.4\). The solid gray line at the
+right of each panel marks the simulator's violation time. The dashed line marks the first sampled
+state on the final approach where the bound below proves a limit violation is unavoidable.}
+\label{fig:braking}
+\end{center}
+
+\begin{center}
+\captionof{table}{Braking shortfall and violation times in mission seconds.}
+\label{tab:failure}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Mission & Cone & Leg & Estimated shortfall (s) & Certified by (s) & Detected (s)\\
+\midrule
+\mission{detour\_02}    & Sun  & 2 & 360.9 & 379.5 & 381.94\\
+\mission{detour\_10}    & Sun  & 3 & 742.2 & 758.6 & 760.38\\
+\mission{demanding\_07} & Moon & 3 & 803.9 & 854.7 & 858.92\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{When recovery became impossible.} We used the continuous dynamics to bound \(c_j\) for any
+future torques in the reduced box. At a trace sample, let \(F_0=\min_{\tau}\ddot c_j\) from A2. To
+find it, choose each torque component opposite to the sign of its coefficient in \(\ddot c_j\). Let
+\(W\) be the speed limit with the simulator's numerical slack,
+\(\Delta=(\lambda_{\max}(I)-\lambda_{\min}(I))/2\), and
+\[
+ U=\norm{I^{-1}}_2\big(\norm{s\tau_{\max}}+\Delta W^2\big),\qquad
+ L=(U+W^2)W+2W\big(1+\norm{I^{-1}}_2\Delta\big)U.
+\]
+As long as the rate limit holds, \(\norm{\dot q}\le W\) and \(\norm{\dot\omega}\le U\). For the
+latter, subtract the midpoint eigenvalue times the identity inside \(\omega\times I\omega\) to bound
+its norm by \(\Delta W^2\). In the expression from A2, the coefficients bounding changes with
+respect to \(q\) and \(\omega\) are \(U+W^2\) and \(2W(1+\norm{I^{-1}}_2\Delta)\), uniformly over
+the torque box. It follows that \(\ddot c_j(t+h)\ge F_0-Lh\). Integrating twice gives
+\[
+ c_j(t+h)\ \ge\ c_j(t)+\dot c_j(t)h+\tfrac12 F_0 h^2-\tfrac16 Lh^3 .
+\]
+If this lower bound exceeds \(\cos\gamma_j\) for any \(h>0\), even the best admissible torque
+sequence must violate the cone or exceed the rate limit first. This test certified failure \(1.8\)
+to \(4.2\) s before the simulator flagged it. The actual point of no return can be earlier.
+
+\textbf{What caused it.} From estimated braking shortfall to cone entry, torque clipped on
+\(211/211\), \(182/182\), and \(539/551\) control updates in the three runs, respectively. The two
+detours ran out of room approaching the Sun, and \mission{demanding\_07} was still closing on the
+Moon at \(0.99\degmark/\mathrm{s}\) at its certified point. All three nominal runs passed. Our
+segment times use nominal limits and continue advancing during saturation. The tracker has no way to
+slow the reference or replan for the actual remaining braking authority, so the geometric margin was
+used up.
+
+\section{Conclusion}
+Our waypoint planner and torque tracker completed all 30 nominal missions with a mean \(T_{\rm
+ref}/T\) of \(1.149\). All missions still finished with half the rated torque available. The
+failures at \(40\%\) available torque show the main limitation of a fixed reference schedule when
+the wheels lose braking authority.
+
+\end{document}

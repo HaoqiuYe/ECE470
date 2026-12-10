@@ -1,0 +1,109 @@
+<div id="safe-slews-detour-08">
+  <style>
+    #safe-slews-detour-08 { display: grid; gap: calc(var(--font-size-base) * .65); }
+    #safe-slews-detour-08 svg { display: block; width: 100%; height: 238px; }
+    #safe-slews-detour-08 output { display: block; }
+    #safe-slews-detour-08 .axis-label { fill: var(--muted-foreground); font-size: .85em; }
+  </style>
+  <h2>Sun cone clearance on detour_08’s first leg</h2>
+  <svg role="img" aria-labelledby="slew-clearance-desc">
+    <title id="slew-clearance-desc">Clearance in degrees along the direct rotation and planned detour. The direct rotation enters the Sun cone. The planned detour stays outside it.</title>
+    <g data-axes></g>
+    <path data-direct fill="none" stroke="var(--viz-series-2)" stroke-width="2" stroke-dasharray="6 4" />
+    <path data-detour fill="none" stroke="var(--viz-series-1)" stroke-width="2.5" />
+    <circle data-waypoint r="4" fill="var(--viz-series-1)" />
+    <line data-cursor stroke="var(--muted-foreground)" stroke-width="1" />
+    <circle data-direct-point r="4" fill="var(--viz-series-2)" />
+    <circle data-detour-point r="4" fill="var(--viz-series-1)" />
+  </svg>
+  <div>
+    <label for="slew-clearance-progress" class="form-label">Rotation progress</label>
+    <input id="slew-clearance-progress" type="range" class="form-range" min="0" max="100" value="50" />
+    <output aria-live="polite" class="tabular-nums" for="slew-clearance-progress"></output>
+  </div>
+</div>
+<script>
+  (() => {
+    const root = document.getElementById('safe-slews-detour-08');
+    const svg = root.querySelector('svg');
+    const slider = root.querySelector('input');
+    const readout = root.querySelector('output');
+    const select = name => svg.querySelector(`[data-${name}]`);
+    const direct = [35.35, 29.12, 23.03, 17.13, 11.46, 6.13, 1.27, -2.95, -6.30, -8.51, -9.34, -8.70, -6.66, -3.45, 0.67, 5.46, 10.73, 16.36, 22.24, 28.31, 34.51];
+    const before = [35.35, 34.66, 34.00, 33.36, 32.75, 32.15, 31.59, 31.05, 30.53, 30.04, 29.58, 29.15, 28.74, 28.36, 28.02, 27.70, 27.41, 27.15, 26.93, 26.73, 26.57];
+    const after = [26.57, 22.40, 18.47, 14.84, 11.55, 8.70, 6.34, 4.57, 3.44, 3.00, 3.29, 4.28, 5.92, 8.17, 10.93, 14.13, 17.69, 21.56, 25.69, 30.02, 34.51];
+    const waypoint = 32.077 / (32.077 + 118.149);
+
+    function interpolate(samples, fraction) {
+      const index = fraction * (samples.length - 1);
+      const lower = Math.floor(index);
+      const upper = Math.min(lower + 1, samples.length - 1);
+      return samples[lower] + (index - lower) * (samples[upper] - samples[lower]);
+    }
+
+    function update() {
+      const width = Math.max(300, svg.clientWidth);
+      const left = 39;
+      const right = width - 13;
+      const top = 19;
+      const bottom = 204;
+      const x = fraction => left + fraction * (right - left);
+      const y = degrees => bottom - (degrees + 12) / 54 * (bottom - top);
+      svg.setAttribute('viewBox', `0 0 ${width} 238`);
+
+      const grid = [40, 20, 0, -10].map(degrees => `
+        <line x1="${left}" x2="${right}" y1="${y(degrees)}" y2="${y(degrees)}" stroke="var(--border)" />
+        <text x="${left - 8}" y="${y(degrees) + 4}" text-anchor="end" class="axis-label">${degrees}°</text>`
+      );
+      select('axes').innerHTML = `${grid.join('')}
+        <text x="${right}" y="${y(0) - 5}" text-anchor="end" class="axis-label">Cone boundary</text>
+        <text x="${left}" y="225" class="axis-label">Start</text>
+        <text x="${right}" y="225" text-anchor="end" class="axis-label">Target 1</text>
+        <text x="${x(waypoint) + 7}" y="${y(before.at(-1)) - 6}" class="axis-label">Waypoint</text>`;
+
+      const path = (samples, start, end) => samples.map((value, i) => {
+        const fraction = start + (end - start) * i / (samples.length - 1);
+        return `${i === 0 ? 'M' : 'L'}${x(fraction)} ${y(value)}`;
+      }).join(' ');
+      select('direct').setAttribute('d', path(direct, 0, 1));
+      select('detour').setAttribute('d', `${path(before, 0, waypoint)} ${path(after, waypoint, 1)}`);
+
+      const progress = Number(slider.value) / 100;
+      const directClearance = interpolate(direct, progress);
+      const detourClearance = progress <= waypoint
+        ? interpolate(before, progress / waypoint)
+        : interpolate(after, (progress - waypoint) / (1 - waypoint));
+      for (const [mark, fraction, clearance] of [
+        ['waypoint', waypoint, before.at(-1)],
+        ['direct-point', progress, directClearance],
+        ['detour-point', progress, detourClearance],
+      ]) {
+        select(mark).setAttribute('cx', x(fraction));
+        select(mark).setAttribute('cy', y(clearance));
+      }
+      for (const [key, value] of Object.entries({ x1: x(progress), x2: x(progress), y1: top, y2: bottom })) {
+        select('cursor').setAttribute(key, value);
+      }
+      const value = `${slider.value}% · Direct (dashed) ${directClearance.toFixed(1)}° · Detour ${detourClearance.toFixed(1)}°`;
+      readout.textContent = value;
+      slider.setAttribute('aria-valuetext', value);
+    }
+
+    function restore(detail) {
+      const saved = detail?.privateContent?.progress;
+      if (Number.isFinite(saved) && saved >= 0 && saved <= 100) slider.value = saved;
+      update();
+    }
+
+    slider.addEventListener('input', update);
+    slider.addEventListener('change', () => {
+      window.openai?.setWidgetState?.({
+        modelContent: { mission: 'detour_08', leg: 1, rotationProgressPercent: Number(slider.value) },
+        privateContent: { progress: Number(slider.value) },
+      })?.catch(() => {});
+    });
+    window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState));
+    new ResizeObserver(update).observe(svg);
+    restore(window.openai?.widgetState);
+  })();
+</script>
